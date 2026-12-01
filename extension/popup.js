@@ -20,6 +20,11 @@ function formatSymbol(item) {
   return `${sym}${suffix}`;
 }
 
+function getXueqiuUrl(item) {
+  const raw = (item.s || "").toUpperCase().replace(/\.(US|HK)$/, "");
+  return `https://xueqiu.com/S/${encodeURIComponent(raw)}`;
+}
+
 // Convert a market local time (hour, minute) in targetTZ to minutes from 00:00 in user's local timezone
 function marketTimeToLocalMinutes(timeZone, hour, minute) {
   const now = new Date();
@@ -110,12 +115,22 @@ function renderTimeline() {
   }
 }
 
+function getMarketDayStatus(dateObj, dStr, market, holidays) {
+  const wk = dateObj.getDay();
+  if (wk === 0 || wk === 6) return "closed";
+  const h = holidays[market]?.[dStr];
+  if (h?.status === "closed") return "closed";
+  if (h?.status === "half_day") return "half";
+  return "open";
+}
+
 function renderDateStrip() {
   const strip = document.getElementById("dateStrip");
   strip.innerHTML = "";
   const today = new Date();
   const events = marketData?.events || {};
   const holidays = marketData?.holidays || { US: {}, HK: {} };
+  const statusText = { open: "正常交易", half: "半日市", closed: "休市" };
 
   for (let i = 0; i < 14; i++) {
     const d = new Date(today);
@@ -123,18 +138,24 @@ function renderDateStrip() {
     const dStr = getLocalDateStr(d);
     if (!selectedDate && i === 0) selectedDate = dStr;
 
+    const hkStatus = getMarketDayStatus(d, dStr, "HK", holidays);
+    const usStatus = getMarketDayStatus(d, dStr, "US", holidays);
+    const isBothClosed = hkStatus === "closed" && usStatus === "closed";
+
     const btn = document.createElement("button");
-    btn.className = `day-btn ${selectedDate === dStr ? "active" : ""}`;
+    btn.className = `day-btn ${selectedDate === dStr ? "active" : ""} ${isBothClosed ? "is-closed" : ""}`;
     const dayEv = events[dStr] || { dividends: [], splits: [] };
-    const hasHol = Boolean(holidays.US?.[dStr] || holidays.HK?.[dStr]);
 
     btn.innerHTML = `
       <div class="wk">周${WEEKDAYS[d.getDay()]}</div>
       <div class="dt">${d.getMonth() + 1}/${d.getDate()}</div>
+      <div class="mkt-tags">
+        <span class="mtag ${hkStatus}" title="港股：${statusText[hkStatus]}">港</span>
+        <span class="mtag ${usStatus}" title="美股：${statusText[usStatus]}">美</span>
+      </div>
       <div class="day-dots">
         ${dayEv.splits.length ? '<i class="d-split" title="拆/合股"></i>' : ""}
         ${dayEv.dividends.length ? '<i class="d-div" title="分红"></i>' : ""}
-        ${hasHol ? '<i class="d-hol" title="休市/半日市"></i>' : ""}
       </div>
     `;
     btn.addEventListener("click", () => {
@@ -175,7 +196,8 @@ function renderEvents() {
   if (query) {
     list = list.filter(item =>
       formatSymbol(item).includes(query) ||
-      (item.n || "").toUpperCase().includes(query)
+      (item.n || "").toUpperCase().includes(query) ||
+      (item.cn || "").toUpperCase().includes(query)
     );
   }
 
@@ -197,31 +219,44 @@ function renderEvents() {
   for (const item of list) {
     const isPinned = isWatched(item);
     const displaySym = formatSymbol(item);
+    const cnTag = item.cn ? `<span class="ev-cn" title="${item.cn}">${item.cn}</span>` : "";
     const el = document.createElement("div");
     el.className = `event-item ${isPinned ? "pinned" : ""}`;
+    el.title = `点击在雪球查看 ${displaySym} 行情与简介`;
+
     if (activeTab === "splits") {
       el.innerHTML = `
         <div class="ev-left">
-          <div class="ev-sym">${isPinned ? "★ " : ""}${displaySym}</div>
+          <div class="ev-top">
+            <span class="ev-sym">${isPinned ? "★ " : ""}${displaySym}</span>
+            ${cnTag}
+          </div>
           <div class="ev-name">${item.n || ""}</div>
         </div>
         <div class="ev-right">
           <div class="ev-val split">${item.ratio}</div>
-          <div class="ev-pay">生效/派发: ${item.pay || "-"}</div>
+          <div class="ev-pay">生效: ${item.pay || "-"} ↗</div>
         </div>
       `;
     } else {
       el.innerHTML = `
         <div class="ev-left">
-          <div class="ev-sym">${isPinned ? "★ " : ""}${displaySym}</div>
+          <div class="ev-top">
+            <span class="ev-sym">${isPinned ? "★ " : ""}${displaySym}</span>
+            ${cnTag}
+          </div>
           <div class="ev-name">${item.n || ""}</div>
         </div>
         <div class="ev-right">
           <div class="ev-val">$${item.amt ?? "-"}</div>
-          <div class="ev-pay">派息日: ${item.pay || "-"}</div>
+          <div class="ev-pay">派息: ${item.pay || "-"} ↗</div>
         </div>
       `;
     }
+
+    el.addEventListener("click", () => {
+      window.open(getXueqiuUrl(item), "_blank");
+    });
     container.appendChild(el);
   }
 }
@@ -259,9 +294,10 @@ async function init() {
 }
 
 function updateFooter() {
+  const footer = document.querySelector(".footer");
   if (marketData?.updatedAt) {
     const dt = new Date(marketData.updatedAt).toLocaleString();
-    document.getElementById("updatedAt").textContent = `数据更新于: ${dt}`;
+    footer.innerHTML = `<span>点击卡片跳雪球看盘</span><span id="updatedAt">更新于: ${dt}</span>`;
   }
 }
 
