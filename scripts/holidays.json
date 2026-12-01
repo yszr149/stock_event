@@ -1,0 +1,180 @@
+{
+  "US": {
+    "2026-01-01": {
+      "status": "closed",
+      "reason": "New Year's Day"
+    },
+    "2026-01-19": {
+      "status": "closed",
+      "reason": "MLK Jr. Day"
+    },
+    "2026-02-16": {
+      "status": "closed",
+      "reason": "Presidents' Day"
+    },
+    "2026-04-03": {
+      "status": "closed",
+      "reason": "Good Friday"
+    },
+    "2026-05-25": {
+      "status": "closed",
+      "reason": "Memorial Day"
+    },
+    "2026-06-19": {
+      "status": "closed",
+      "reason": "Juneteenth"
+    },
+    "2026-07-03": {
+      "status": "closed",
+      "reason": "Independence Day (Observed)"
+    },
+    "2026-09-07": {
+      "status": "closed",
+      "reason": "Labor Day"
+    },
+    "2026-11-26": {
+      "status": "closed",
+      "reason": "Thanksgiving Day"
+    },
+    "2026-11-27": {
+      "status": "half_day",
+      "close": "13:00",
+      "reason": "Day after Thanksgiving"
+    },
+    "2026-12-24": {
+      "status": "half_day",
+      "close": "13:00",
+      "reason": "Christmas Eve"
+    },
+    "2026-12-25": {
+      "status": "closed",
+      "reason": "Christmas Day"
+    },
+    "2027-01-01": {
+      "status": "closed",
+      "reason": "New Year's Day"
+    },
+    "2027-01-18": {
+      "status": "closed",
+      "reason": "MLK Jr. Day"
+    },
+    "2027-02-15": {
+      "status": "closed",
+      "reason": "Presidents' Day"
+    },
+    "2027-03-26": {
+      "status": "closed",
+      "reason": "Good Friday"
+    },
+    "2027-05-31": {
+      "status": "closed",
+      "reason": "Memorial Day"
+    },
+    "2027-06-18": {
+      "status": "closed",
+      "reason": "Juneteenth (Observed)"
+    },
+    "2027-07-05": {
+      "status": "closed",
+      "reason": "Independence Day (Observed)"
+    },
+    "2027-09-06": {
+      "status": "closed",
+      "reason": "Labor Day"
+    },
+    "2027-11-25": {
+      "status": "closed",
+      "reason": "Thanksgiving Day"
+    },
+    "2027-11-26": {
+      "status": "half_day",
+      "close": "13:00",
+      "reason": "Day after Thanksgiving"
+    },
+    "2027-12-24": {
+      "status": "closed",
+      "reason": "Christmas Day (Observed)"
+    }
+  },
+  "HK": {
+    "2026-01-01": {
+      "status": "closed",
+      "reason": "元旦"
+    },
+    "2026-02-16": {
+      "status": "half_day",
+      "close": "12:00",
+      "reason": "农历年廿九半日市"
+    },
+    "2026-02-17": {
+      "status": "closed",
+      "reason": "农历年初一"
+    },
+    "2026-02-18": {
+      "status": "closed",
+      "reason": "农历年初二"
+    },
+    "2026-02-19": {
+      "status": "closed",
+      "reason": "农历年初三"
+    },
+    "2026-04-03": {
+      "status": "closed",
+      "reason": "耶稣受难节"
+    },
+    "2026-04-06": {
+      "status": "closed",
+      "reason": "复活节星期一 / 清明节翌日"
+    },
+    "2026-04-07": {
+      "status": "closed",
+      "reason": "清明节补假"
+    },
+    "2026-05-01": {
+      "status": "closed",
+      "reason": "劳动节"
+    },
+    "2026-05-25": {
+      "status": "closed",
+      "reason": "佛诞翌日"
+    },
+    "2026-06-19": {
+      "status": "closed",
+      "reason": "端午节"
+    },
+    "2026-07-01": {
+      "status": "closed",
+      "reason": "香港特别行政区成立纪念日"
+    },
+    "2026-09-26": {
+      "status": "closed",
+      "reason": "中秋节翌日"
+    },
+    "2026-10-01": {
+      "status": "closed",
+      "reason": "国庆日"
+    },
+    "2026-10-19": {
+      "status": "closed",
+      "reason": "重阳节翌日"
+    },
+    "2026-12-24": {
+      "status": "half_day",
+      "close": "12:00",
+      "reason": "平安夜半日市"
+    },
+    "2026-12-25": {
+      "status": "closed",
+      "reason": "圣诞节"
+    },
+    "2026-12-31": {
+      "status": "half_day",
+      "close": "12:00",
+      "reason": "除夕半日市"
+    },
+    "2027-01-01": {
+      "status": "closed",
+      "reason": "元旦"
+    }
+  }
+}

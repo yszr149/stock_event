@@ -1,0 +1,41 @@
+name: Update Market Data
+
+on:
+  schedule:
+    - cron: '0 22 * * *' # Daily at UTC 22:00 (Beijing 06:00)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Fetch US market events
+        run: python scripts/fetch_us_market.py
+
+      - name: Force push to orphan data branch (keep repo lightweight)
+        run: |
+          mkdir -p /tmp/data_branch/data
+          cp data/market_data.json /tmp/data_branch/data/market_data.json
+          cd /tmp/data_branch
+          git init
+          git checkout -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/market_data.json
+          git commit -m "chore: update market_data.json ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin data

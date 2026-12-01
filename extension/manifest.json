@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "港美股交易日历 (Stock Event)",
+  "version": "1.0.0",
+  "description": "24小时本地时区交易时段进度条 + 美股全市场分红/拆合股日历",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*",
+    "https://yszr149.github.io/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "港美股交易日历"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

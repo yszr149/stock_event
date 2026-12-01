@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港美股交易日历</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>港美股交易日历</h1>
+      <div id="tzInfo" class="sub"></div>
+    </div>
+    <div class="header-actions">
+      <button id="watchlistBtn" class="btn-ghost" title="编辑自选股">★ 自选</button>
+      <button id="refreshBtn" class="btn-ghost" title="立即同步数据">↻ 刷新</button>
+    </div>
+  </header>
+
+  <!-- Watchlist Drawer -->
+  <section id="watchlistPanel" class="watchlist-panel hidden">
+    <div class="wl-row">
+      <input id="watchlistInput" type="text" placeholder="输入美股代码，逗号分隔 (如 NVDA, AAPL, TSLA)" />
+      <button id="saveWatchlistBtn" class="btn-primary">保存</button>
+    </div>
+    <div class="wl-hint">自选股会在全市场事件中自动置顶并高亮显示</div>
+  </section>
+
+  <!-- 24h Timeline -->
+  <section class="card timeline-card">
+    <div class="section-title">
+      <span>今日交易时段 (本地时间)</span>
+      <span id="statusBadge" class="status-pill">检测中...</span>
+    </div>
+    <div class="timeline-row">
+      <span class="mkt-label">港股</span>
+      <div id="hkTrack" class="track"></div>
+    </div>
+    <div class="timeline-row">
+      <span class="mkt-label">美股</span>
+      <div id="usTrack" class="track"></div>
+    </div>
+    <div class="timeline-axis">
+      <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+    </div>
+    <div class="legend">
+      <span><i class="dot hk"></i>港股盘中</span>
+      <span><i class="dot us"></i>美股盘中</span>
+      <span><i class="dot ext"></i>美股盘前/盘后</span>
+      <span><i class="dot now"></i>当前时间</span>
+    </div>
+  </section>
+
+  <!-- Date Strip -->
+  <section class="date-strip" id="dateStrip"></section>
+  <div id="holidayBanner" class="holiday-banner hidden"></div>
+
+  <!-- Events Section -->
+  <section class="events-section">
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab active" data-tab="splits">拆/合股 <span id="splitsCount">0</span></button>
+        <button class="tab" data-tab="dividends">分红 <span id="divCount">0</span></button>
+      </div>
+      <input id="searchInput" type="text" placeholder="搜代码/名称..." />
+    </div>
+    <div id="eventList" class="event-list"></div>
+  </section>
+
+  <footer class="footer">
+    <span id="updatedAt">未同步</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
