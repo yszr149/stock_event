@@ -12,6 +12,14 @@ function getLocalDateStr(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+function formatSymbol(item) {
+  const sym = (item.s || "").toUpperCase();
+  if (!sym) return "";
+  if (sym.endsWith(".US") || sym.endsWith(".HK")) return sym;
+  const suffix = item.m === "HK" ? ".HK" : ".US";
+  return `${sym}${suffix}`;
+}
+
 // Convert a market local time (hour, minute) in targetTZ to minutes from 00:00 in user's local timezone
 function marketTimeToLocalMinutes(timeZone, hour, minute) {
   const now = new Date();
@@ -75,7 +83,13 @@ function renderTimeline() {
 
   const statusBadge = document.getElementById("statusBadge");
   const isMarketOpen = (timeZone, ranges) => {
-    const parts = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).formatToParts(now);
     const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
     if (map.weekday === "Sat" || map.weekday === "Sun") return false;
     const m = parseInt(map.hour, 10) * 60 + parseInt(map.minute, 10);
@@ -160,17 +174,18 @@ function renderEvents() {
 
   if (query) {
     list = list.filter(item =>
-      (item.s || "").toUpperCase().includes(query) ||
+      formatSymbol(item).includes(query) ||
       (item.n || "").toUpperCase().includes(query)
     );
   }
 
+  const isWatched = (item) => {
+    const raw = (item.s || "").toUpperCase();
+    return watchlist.has(raw) || watchlist.has(formatSymbol(item));
+  };
+
   // Pin watchlist items to top
-  list.sort((a, b) => {
-    const aPin = watchlist.has((a.s || "").toUpperCase()) ? 1 : 0;
-    const bPin = watchlist.has((b.s || "").toUpperCase()) ? 1 : 0;
-    return bPin - aPin;
-  });
+  list.sort((a, b) => (isWatched(b) ? 1 : 0) - (isWatched(a) ? 1 : 0));
 
   const container = document.getElementById("eventList");
   container.innerHTML = "";
@@ -180,13 +195,14 @@ function renderEvents() {
   }
 
   for (const item of list) {
-    const isPinned = watchlist.has((item.s || "").toUpperCase());
+    const isPinned = isWatched(item);
+    const displaySym = formatSymbol(item);
     const el = document.createElement("div");
     el.className = `event-item ${isPinned ? "pinned" : ""}`;
     if (activeTab === "splits") {
       el.innerHTML = `
         <div class="ev-left">
-          <div class="ev-sym">${isPinned ? "★ " : ""}${item.s}</div>
+          <div class="ev-sym">${isPinned ? "★ " : ""}${displaySym}</div>
           <div class="ev-name">${item.n || ""}</div>
         </div>
         <div class="ev-right">
@@ -197,7 +213,7 @@ function renderEvents() {
     } else {
       el.innerHTML = `
         <div class="ev-left">
-          <div class="ev-sym">${isPinned ? "★ " : ""}${item.s}</div>
+          <div class="ev-sym">${isPinned ? "★ " : ""}${displaySym}</div>
           <div class="ev-name">${item.n || ""}</div>
         </div>
         <div class="ev-right">
